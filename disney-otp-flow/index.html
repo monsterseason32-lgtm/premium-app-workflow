@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Disney+ OTP Real-time Flow - ระบบจัดการรวดเร็วระดับพรีเมียม</title>
+    <!-- FontAwesome สำหรับไอคอนพรีเมียม -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- เชื่อมต่อสไตล์ CSS -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <!-- ⚠️ แถบเตือนระวังโดนหักเงิน (Penalty Warning Alert) -->
+    <div class="penalty-warning-bar">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <span>ห้ามลืมส่งกฎเด็ดขาด! หากปิดงานโดยไม่กดปุ่ม "Copy กฎ + PIN" จะโดนหักเงินสถานหนัก</span>
+        <i class="fa-solid fa-triangle-exclamation"></i>
+    </div>
+
+    <div class="app-container">
+        
+        <!-- Header -->
+        <header>
+            <h1 class="brand-title">
+                DISNEY+ OTP FLOW
+                <span class="brand-badge"><i class="fa-solid fa-bolt"></i> แอดมินสปีด</span>
+            </h1>
+            <p class="brand-subtitle">ระบบนำทางและคัดลอกข้อมูลความเร็วสูง ป้องกันข้อผิดพลาด 100%</p>
+        </header>
+
+        <!-- Real-time Dashboard Panel -->
+        <div class="status-bar-panel">
+            <div class="timer-box">
+                <i class="fa-regular fa-clock" style="font-size: 1.5rem; color: #a2aab8;"></i>
+                <div>
+                    <div class="timer-label">เวลาที่ใช้ทำรายการเซสชันนี้</div>
+                    <div id="session-timer" class="timer-value">00:00</div>
+                </div>
+            </div>
+            
+            <div class="speed-indicator-container">
+                <div class="speed-text">ดัชนีสปีดการทำงาน: <span id="speed-status-text" style="color: var(--status-success);">เร็วมาก 🔥</span></div>
+                <div class="speed-bar-bg">
+                    <div id="speed-bar-fill" class="speed-bar-fill"></div>
+                </div>
+            </div>
+
+            <!-- ปุ่มเปิด/ปิดเสียงคิวเสียงเอฟเฟกต์ -->
+            <button id="audio-toggle-btn" class="audio-toggle-btn" title="เปิด/ปิดเสียงระบบ">
+                <i class="fa-solid fa-volume-high"></i>
+                <span id="audio-toggle-status">เปิดเสียง</span>
+            </button>
+        </div>
+
+        <!-- 4-Step Progress Tracker Navigation -->
+        <nav class="progress-steps-nav" aria-label="ขั้นตอนการทำงาน">
+            <div class="progress-line-bg">
+                <div id="progress-line-fill" class="progress-line-fill"></div>
+            </div>
+
+            <button class="step-nav-item active" data-step="1" id="step-nav-1">
+                <div class="step-nav-circle">1</div>
+                <span class="step-nav-label">ถามอุปกรณ์</span>
+            </button>
+
+            <button class="step-nav-item locked" data-step="2" id="step-nav-2" disabled>
+                <div class="step-nav-circle">2</div>
+                <span class="step-nav-label">ส่งเบอร์โทร</span>
+            </button>
+
+            <button class="step-nav-item locked" data-step="3" id="step-nav-3" disabled>
+                <div class="step-nav-circle">3</div>
+                <span class="step-nav-label">ส่ง OTP</span>
+            </button>
+
+            <button class="step-nav-item locked" data-step="4" id="step-nav-4" disabled>
+                <div class="step-nav-circle">4</div>
+                <span class="step-nav-label">กฎ & PIN</span>
+            </button>
+        </nav>
+
+        <!-- Steps Content Containers -->
+        <main class="steps-contents-box">
+
+            <!-- ================= STEP 1: ถามอุปกรณ์ ================= -->
+            <section class="step-content-pane active" id="pane-step-1" aria-live="polite">
+                <div class="step-content-header">
+                    <h2 class="step-title">
+                        <i class="fa-solid fa-laptop-device" style="color: var(--status-pending);"></i>
+                        ขั้นตอนที่ 1: ถามอุปกรณ์ของลูกค้า
+                    </h2>
+                    <span class="step-badge">STEP 1 OF 4</span>
+                </div>
+                
+                <div class="step-body">
+                    <p class="form-label">เลือกอุปกรณ์ที่ลูกค้าใช้งานด่วน (เพื่อสลับสคริปต์):</p>
+                    <div class="quick-options-grid">
+                        <button class="quick-option-btn" data-device="ทีวี">
+                            <i class="fa-solid fa-tv"></i>
+                            <span>ทีวี (Smart TV)</span>
+                        </button>
+                        <button class="quick-option-btn" data-device="มือถือ">
+                            <i class="fa-solid fa-mobile-screen-button"></i>
+                            <span>มือถือ</span>
+                        </button>
+                        <button class="quick-option-btn" data-device="ไอแพด">
+                            <i class="fa-solid fa-tablet-screen-button"></i>
+                            <span>ไอแพด / แท็บเล็ต</span>
+                        </button>
+                        <button class="quick-option-btn" data-device="คอมพิวเตอร์">
+                            <i class="fa-solid fa-laptop"></i>
+                            <span>คอมพิวเตอร์</span>
+                        </button>
+                    </div>
+
+                    <div class="script-preview-panel">
+                        <span class="script-badge-tag">สคริปต์ส่งหาลูกค้า</span>
+                        <p id="script-text-1" class="script-text">ลูกค้าต้องการเข้าใช้งาน Disney+ ผ่านอุปกรณ์ประเภทใดครับ? (เช่น สมาร์ททีวี / มือถือ / ไอแพด / คอมพิวเตอร์) เพื่อที่แอดมินจะได้เตรียมส่งข้อมูลเข้าอุปกรณ์ให้ถูกต้องครับ</p>
+                    </div>
+
+                    <div class="action-buttons-stack">
+                        <button id="btn-copy-1" class="btn btn-copy">
+                            <i class="fa-solid fa-copy"></i>
+                            <span>คัดลอกคำถามอุปกรณ์</span>
+                        </button>
+                        <div class="action-row">
+                            <button class="btn btn-primary btn-next-step" data-current-step="1">
+                                <span>ถัดไป</span>
+                                <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= STEP 2: ส่งเบอร์โทรศัพท์เข้าสู่ระบบ ================= -->
+            <section class="step-content-pane" id="pane-step-2" aria-live="polite">
+                <div class="step-content-header">
+                    <h2 class="step-title">
+                        <i class="fa-solid fa-phone" style="color: var(--status-pending);"></i>
+                        ขั้นตอนที่ 2: ขอและคัดลอกเบอร์โทรศัพท์
+                    </h2>
+                    <span class="step-badge">STEP 2 OF 4</span>
+                </div>
+                
+                <div class="step-body">
+                    <div class="form-group">
+                        <label for="input-phone" class="form-label">กรอกเบอร์โทรศัพท์ของลูกค้า:</label>
+                        <div class="form-input-container">
+                            <i class="fa-solid fa-phone form-input-icon"></i>
+                            <input type="tel" id="input-phone" class="form-input" placeholder="08X-XXX-XXXX" maxlength="12" autocomplete="off">
+                        </div>
+                    </div>
+
+                    <div class="script-preview-panel">
+                        <span class="script-badge-tag">สคริปต์ขอเบอร์โทรศัพท์</span>
+                        <p id="script-text-2" class="script-text">รบกวนแจ้งเบอร์โทรศัพท์ที่ใช้สมัครหรือต้องการเข้าสู่ระบบ Disney+ หน่อยครับ</p>
+                    </div>
+
+                    <div class="action-buttons-stack">
+                        <div class="action-row">
+                            <button id="btn-copy-script-2" class="btn btn-copy" style="flex: 1;">
+                                <i class="fa-solid fa-comments"></i>
+                                <span>Copy สคริปต์ขอเบอร์</span>
+                            </button>
+                            <button id="btn-copy-phone-2" class="btn btn-copy" style="flex: 1;" disabled>
+                                <i class="fa-solid fa-phone-volume"></i>
+                                <span>Copy เบอร์โทรด่วน</span>
+                            </button>
+                        </div>
+                        <div class="action-row">
+                            <button class="btn btn-secondary btn-back-step" data-current-step="2">
+                                <i class="fa-solid fa-arrow-left"></i>
+                                <span>ย้อนกลับ</span>
+                            </button>
+                            <button class="btn btn-primary btn-next-step" data-current-step="2" id="btn-next-2" disabled>
+                                <span>ถัดไป</span>
+                                <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= STEP 3: โซนรอ OTP ================= -->
+            <section class="step-content-pane" id="pane-step-3" aria-live="polite">
+                <div class="step-content-header">
+                    <h2 class="step-title">
+                        <i class="fa-solid fa-key" style="color: var(--status-pending);"></i>
+                        ขั้นตอนที่ 3: จัดการและคัดลอก OTP
+                    </h2>
+                    <span class="step-badge">STEP 3 OF 4</span>
+                </div>
+                
+                <div class="step-body">
+                    <div class="script-preview-panel">
+                        <span class="script-badge-tag">สคริปต์แจ้งรอ OTP</span>
+                        <p id="script-text-3" class="script-text">แอดมินส่งรหัสเข้าระบบแล้วครับ จะมี OTP 6 หลักส่งไปที่เบอร์ของคุณ รบกวนแจ้งกลับให้แอดมินทันทีด้วยนะครับ (รหัสมีเวลาจำกัดครับ) 🙏</p>
+                    </div>
+
+                    <button id="btn-copy-wait-otp" class="btn btn-copy">
+                        <i class="fa-solid fa-message-dots"></i>
+                        <span>Copy คำเตือน: 'รอ OTP สักครู่นะครับ'</span>
+                    </button>
+
+                    <div style="border-top: 1px solid rgba(255,255,255,0.05); padding-top: 10px;"></div>
+
+                    <div class="form-group">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <label for="input-otp" class="form-label">กรอกเลข OTP 6 หลักที่ได้จากร้านค้า:</label>
+                            <!-- ตัวนับเวลาถอยหลังอายุของ OTP -->
+                            <div id="otp-timer-box" style="font-size: 0.8rem; color: var(--status-danger); font-weight: 700; display: none;">
+                                <i class="fa-solid fa-hourglass-half"></i> อายุ OTP: <span id="otp-countdown">120</span> วินาที
+                            </div>
+                        </div>
+                        <div class="form-input-container">
+                            <i class="fa-solid fa-lock-open form-input-icon"></i>
+                            <input type="text" id="input-otp" class="form-input" placeholder="XXXXXX" maxlength="6" pattern="[0-9]*" inputmode="numeric" autocomplete="off">
+                        </div>
+                    </div>
+
+                    <div class="action-buttons-stack">
+                        <button id="btn-copy-otp-val" class="btn btn-copy" disabled>
+                            <i class="fa-solid fa-key"></i>
+                            <span>คัดลอกรหัส OTP เพื่อล็อกอิน</span>
+                        </button>
+                        <div class="action-row">
+                            <button class="btn btn-secondary btn-back-step" data-current-step="3">
+                                <i class="fa-solid fa-arrow-left"></i>
+                                <span>ย้อนกลับ</span>
+                            </button>
+                            <button class="btn btn-primary btn-next-step" data-current-step="3" id="btn-next-3" disabled>
+                                <span>ถัดไป</span>
+                                <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= STEP 4: กฎและรหัส PIN (สำคัญที่สุด) ================= -->
+            <section class="step-content-pane" id="pane-step-4" aria-live="polite">
+                <div class="step-content-header">
+                    <h2 class="step-title" style="color: var(--status-danger);">
+                        <i class="fa-solid fa-shield-halved"></i>
+                        ขั้นตอนที่ 4: ส่งกฎและรหัส PIN ให้ลูกค้า
+                    </h2>
+                    <span class="step-badge" style="background: var(--status-danger);">CRITICAL STEP</span>
+                </div>
+                
+                <div class="step-body">
+                    
+                    <div class="quick-options-grid">
+                        <div class="form-group" style="grid-column: span 2;">
+                            <label for="select-profile" class="form-label">เลือกโปรไฟล์รับชม:</label>
+                            <div class="form-input-container">
+                                <i class="fa-solid fa-user-gear form-input-icon"></i>
+                                <select id="select-profile" class="form-input" style="padding-right: 16px;">
+                                    <option value="โปรไฟล์ที่ 1">โปรไฟล์ที่ 1 (Profile 1)</option>
+                                    <option value="โปรไฟล์ที่ 2">โปรไฟล์ที่ 2 (Profile 2)</option>
+                                    <option value="โปรไฟล์ที่ 3">โปรไฟล์ที่ 3 (Profile 3)</option>
+                                    <option value="โปรไฟล์ที่ 4">โปรไฟล์ที่ 4 (Profile 4)</option>
+                                    <option value="โปรไฟล์ที่ 5" selected>โปรไฟล์ที่ 5 (Profile 5)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group" style="grid-column: span 2;">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <label for="input-pin" class="form-label">รหัส PIN 4 หลัก:</label>
+                                <button id="btn-random-pin" class="btn btn-secondary" style="padding: 2px 8px; font-size: 0.75rem; border-radius: 8px;">
+                                    <i class="fa-solid fa-dice"></i> สุ่มรหัส
+                                </button>
+                            </div>
+                            <div class="form-input-container">
+                                <i class="fa-solid fa-lock form-input-icon"></i>
+                                <input type="text" id="input-pin" class="form-input" value="1234" placeholder="0000" maxlength="4" autocomplete="off">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="script-preview-panel" style="border: 1.5px solid rgba(255, 77, 77, 0.3); background: rgba(255, 77, 77, 0.03);">
+                        <span class="script-badge-tag" style="background: var(--status-danger); color: white; border-color: var(--status-danger);">🔥 สคริปต์กฎ + PIN 🔥</span>
+                        <p id="script-text-4" class="script-text">🎬 กฎการใช้งานบัญชี Disney+ (สำคัญมากเพื่อป้องกันจอชน) 🎬
+
+📌 โปรไฟล์รับชมของคุณคือ: **โปรไฟล์ที่ 5**
+🔑 รหัส PIN โปรไฟล์ของคุณคือ: **1234** (ห้ามแก้ไข PIN โปรไฟล์อื่น)
+
+⚠️ **กฎเหล็กเพื่อป้องกันโดนระงับสิทธิ์** ⚠️
+1. รับชมเฉพาะโปรไฟล์ของตนเองที่ได้รับแจ้งเท่านั้น
+2. ห้ามล็อกอินเกินจำนวนอุปกรณ์ที่ตกลงกันไว้
+3. ห้ามเปลี่ยนชื่อโปรไฟล์ ห้ามเปลี่ยนภาพโปรไฟล์เด็ดขาด
+4. ห้ามเปลี่ยนแปลงหรือแก้ไขภาษาหลักของแอปพลิเคชัน
+
+❌ หากตรวจสอบพบการฝ่าฝืนกฎ หรือใช้งานซ้อนจอ ร้านจะดึงคืนบัญชีทันทีโดยไม่คืนเงินทุกกรณีครับ ❌</p>
+                    </div>
+
+                    <div class="action-buttons-stack">
+                        <!-- ปุ่มสีแดงกะพริบ บังคับให้กดคัดลอกอย่างน้อย 1 ครั้ง -->
+                        <button id="btn-copy-rules" class="btn btn-critical-red">
+                            <i class="fa-solid fa-copy"></i>
+                            <span>Copy กฎ + PIN (บังคับกดก่อนปิดงาน)</span>
+                        </button>
+                        
+                        <div class="action-row" style="margin-top: 10px;">
+                            <button class="btn btn-secondary btn-back-step" data-current-step="4">
+                                <i class="fa-solid fa-arrow-left"></i>
+                                <span>ย้อนกลับ</span>
+                            </button>
+                            
+                            <!-- ปุ่มปิดงาน (Complete) ปลดล็อกเมื่อกดคัดลอกกฎแล้ว -->
+                            <button id="btn-complete-task" class="btn btn-complete-workflow" disabled>
+                                <i class="fa-solid fa-circle-check"></i>
+                                <span>ปิดงานส่งรหัสสำเร็จ</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- Real-time Session History / Logs Panel -->
+        <section class="history-section">
+            <div class="history-header">
+                <h3 class="history-title">
+                    <i class="fa-solid fa-clipboard-list" style="color: var(--color-accent);"></i>
+                    ประวัติการทำรายการรอบนี้ (รอบแอดมินสปีด)
+                </h3>
+                <span id="history-counter" class="history-count">0 เคส</span>
+            </div>
+            <div id="history-list-box" class="history-list">
+                <!-- ประวัติรายการต่างๆ จะเข้ามาอยู่ตรงนี้แบบ dynamic -->
+            </div>
+        </section>
+
+        <!-- Bottom Warning Alert Card -->
+        <div class="alert-card-info">
+            <i class="fa-solid fa-circle-exclamation"></i>
+            <div class="alert-card-text-box">
+                <span class="alert-card-title">คำเตือนสำหรับแอดมินทุกคน</span>
+                <span class="alert-card-desc">กฎระเบียบของร้านมีความเข้มงวดสูง การส่งโปรไฟล์ไม่ตรงตำแหน่ง หรือการลืมส่งกฎคำเตือนและ PIN ให้ลูกค้าเป็นความบกพร่องที่ร้ายแรงที่สุดและจะส่งผลเสียต่อร้านค้า ดังนั้นระบบจะบังคับให้แอดมินทุกคนกด Copy กฎก่อนทำการปิดงาน 100% เสมอ!</span>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- เชื่อมต่อตรรกะ JavaScript -->
+    <script src="app.js"></script>
+</body>
+</html>

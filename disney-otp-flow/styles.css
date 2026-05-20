@@ -1,0 +1,974 @@
+/* Import Google Fonts (Outfit สำหรับตัวเลข/อังกฤษ, Kanit สำหรับภาษาไทยที่ดูทันสมัยและเป็นมิตร) */
+@import url('https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&family=Outfit:wght@400;600;700;800&display=swap');
+
+:root {
+    /* Color Palette */
+    --bg-main: #040714;
+    --bg-gradient: radial-gradient(circle at top, #141b29 0%, #0c111b 50%, #040714 100%);
+    --panel-bg: rgba(18, 25, 44, 0.65);
+    --panel-border: rgba(255, 255, 255, 0.08);
+    
+    /* Status Colors */
+    --color-primary: #0063e5;
+    --color-primary-glow: rgba(0, 99, 229, 0.4);
+    --color-accent: #00d2ff;
+    --color-gold: #f9f9f9;
+    --color-disney-gold: #f1c40f;
+    
+    /* Flow Status */
+    --status-pending: #ff9f43; /* สีส้ม กำลังดำเนินการ */
+    --status-success: #1dd1a1; /* สีเขียว เสร็จสิ้น */
+    --status-danger: #ff4d4d;  /* สีแดง เตือนความจำ/กฎ */
+    --status-locked: #57606f;  /* สีเทา ล็อก */
+
+    /* Typography */
+    --font-thai: 'Kanit', sans-serif;
+    --font-eng: 'Outfit', sans-serif;
+    
+    /* System Shadows & Borders */
+    --card-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+    --glow-shadow: 0 0 20px rgba(0, 210, 255, 0.2);
+    --border-radius: 16px;
+    --transition-speed: 0.3s;
+}
+
+/* Reset & Base Styles */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    background: var(--bg-main);
+    background-image: var(--bg-gradient);
+    background-attachment: fixed;
+    color: #f9f9f9;
+    font-family: var(--font-thai);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+    line-height: 1.6;
+}
+
+/* Scrollbar Styles */
+::-webkit-scrollbar {
+    width: 8px;
+}
+::-webkit-scrollbar-track {
+    background: #040714;
+}
+::-webkit-scrollbar-thumb {
+    background: #1c2538;
+    border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: #0063e5;
+}
+
+/* ⚠️ Sticky Top Penalty Warning */
+.penalty-warning-bar {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    background: linear-gradient(90deg, #b30000 0%, #ff4d4d 50%, #b30000 100%);
+    border-bottom: 2px solid #ff4d4d;
+    box-shadow: 0 4px 20px rgba(255, 77, 77, 0.4);
+    padding: 12px 20px;
+    text-align: center;
+    font-weight: 700;
+    font-size: 1rem;
+    letter-spacing: 0.5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    animation: pulseGlow 2s infinite ease-in-out;
+}
+
+.penalty-warning-bar i {
+    font-size: 1.25rem;
+    animation: flashIcon 1s infinite alternate;
+}
+
+/* Main Layout */
+.app-container {
+    max-width: 800px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 20px 16px 80px 16px;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+/* Header UI */
+header {
+    text-align: center;
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.brand-title {
+    font-family: var(--font-eng);
+    font-size: 2.2rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #ffffff 0%, #00d2ff 50%, #0063e5 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: 1px;
+    filter: drop-shadow(0 2px 8px rgba(0, 210, 255, 0.3));
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.brand-badge {
+    background: var(--status-danger);
+    color: white;
+    font-family: var(--font-thai);
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 20px;
+    vertical-align: middle;
+    box-shadow: 0 0 10px rgba(255, 77, 77, 0.4);
+    letter-spacing: 0;
+}
+
+.brand-subtitle {
+    font-size: 0.95rem;
+    color: #a2aab8;
+    font-weight: 300;
+}
+
+/* Real-time Session Status Panel */
+.status-bar-panel {
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    backdrop-filter: blur(12px);
+    border-radius: var(--border-radius);
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: var(--card-shadow);
+    gap: 15px;
+}
+
+.timer-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.timer-label {
+    font-size: 0.85rem;
+    color: #a2aab8;
+    font-weight: 500;
+}
+
+.timer-value {
+    font-family: var(--font-eng);
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--status-success);
+    text-shadow: 0 0 10px rgba(29, 209, 161, 0.3);
+    transition: color 0.3s;
+}
+
+.timer-value.warning {
+    color: var(--status-pending);
+    text-shadow: 0 0 10px rgba(255, 159, 67, 0.3);
+    animation: textFlash 1s infinite alternate;
+}
+
+.timer-value.danger {
+    color: var(--status-danger);
+    text-shadow: 0 0 10px rgba(255, 77, 77, 0.3);
+    animation: textFlash 0.5s infinite alternate;
+}
+
+/* Speed Gauge / Speedometer Style */
+.speed-indicator-container {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+}
+
+.speed-text {
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.speed-bar-bg {
+    width: 120px;
+    height: 8px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.speed-bar-fill {
+    width: 100%;
+    height: 100%;
+    background: var(--status-success);
+    border-radius: 4px;
+    transition: width var(--transition-speed), background-color var(--transition-speed);
+}
+
+/* 4-Step Progress Tracker Navigation */
+.progress-steps-nav {
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    backdrop-filter: blur(12px);
+    border-radius: var(--border-radius);
+    padding: 20px;
+    box-shadow: var(--card-shadow);
+    display: flex;
+    justify-content: space-between;
+    position: relative;
+}
+
+.progress-line-bg {
+    position: absolute;
+    top: 38px;
+    left: 45px;
+    right: 45px;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.08);
+    z-index: 1;
+}
+
+.progress-line-fill {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, var(--color-primary) 0%, var(--color-accent) 100%);
+    box-shadow: 0 0 8px var(--color-accent);
+    transition: width var(--transition-speed) cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.step-nav-item {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    width: 60px;
+}
+
+.step-nav-circle {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: #141b29;
+    border: 2px solid var(--status-locked);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-eng);
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #a2aab8;
+    transition: all var(--transition-speed);
+}
+
+.step-nav-label {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: #a2aab8;
+    white-space: nowrap;
+    transition: all var(--transition-speed);
+}
+
+/* Step States styling */
+.step-nav-item.active .step-nav-circle {
+    border-color: var(--status-pending);
+    background: #241c10;
+    color: var(--status-pending);
+    box-shadow: 0 0 15px rgba(255, 159, 67, 0.4);
+    transform: scale(1.15);
+}
+
+.step-nav-item.active .step-nav-label {
+    color: var(--status-pending);
+    font-weight: 600;
+}
+
+.step-nav-item.completed .step-nav-circle {
+    border-color: var(--status-success);
+    background: #0f2b23;
+    color: var(--status-success);
+    box-shadow: 0 0 15px rgba(29, 209, 161, 0.3);
+}
+
+.step-nav-item.completed .step-nav-label {
+    color: var(--status-success);
+}
+
+.step-nav-item.locked {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+/* Steps Display Content Containers */
+.steps-contents-box {
+    position: relative;
+    min-height: 380px;
+}
+
+.step-content-pane {
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    backdrop-filter: blur(12px);
+    border-radius: var(--border-radius);
+    padding: 24px;
+    box-shadow: var(--card-shadow);
+    display: none;
+    flex-direction: column;
+    gap: 20px;
+    animation: slideIn 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+}
+
+.step-content-pane.active {
+    display: flex;
+}
+
+/* Glassmorphism subtle background lights */
+.step-content-pane::before {
+    content: '';
+    position: absolute;
+    top: -50px;
+    right: -50px;
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--color-primary-glow) 0%, transparent 70%);
+    z-index: 0;
+    pointer-events: none;
+}
+
+.step-content-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    padding-bottom: 12px;
+    z-index: 1;
+}
+
+.step-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: white;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.step-badge {
+    background: rgba(255, 255, 255, 0.08);
+    font-family: var(--font-eng);
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.step-body {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    z-index: 1;
+}
+
+/* Quick Select Buttons (e.g. for Step 1) */
+.quick-options-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+}
+
+.quick-option-btn {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    padding: 12px 6px;
+    color: #cdd6e2;
+    cursor: pointer;
+    font-weight: 500;
+    font-size: 0.85rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all 0.2s;
+}
+
+.quick-option-btn i {
+    font-size: 1.3rem;
+    color: var(--color-accent);
+}
+
+.quick-option-btn:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.2);
+}
+
+.quick-option-btn.selected {
+    background: rgba(0, 99, 229, 0.15);
+    border-color: var(--color-primary);
+    color: white;
+    box-shadow: 0 0 12px rgba(0, 99, 229, 0.25);
+}
+
+/* Form Controls & Inputs */
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.form-label {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: #a2aab8;
+}
+
+.form-input-container {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.form-input-icon {
+    position: absolute;
+    left: 16px;
+    color: #57606f;
+    font-size: 1.1rem;
+    transition: color 0.2s;
+}
+
+.form-input {
+    width: 100%;
+    background: rgba(0, 0, 0, 0.35);
+    border: 1.5px solid rgba(255, 255, 255, 0.12);
+    border-radius: 12px;
+    padding: 14px 16px 14px 44px;
+    color: white;
+    font-size: 1.1rem;
+    font-weight: 500;
+    transition: all 0.2s;
+}
+
+.form-input:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 12px rgba(0, 99, 229, 0.3);
+}
+
+.form-input:focus + .form-input-icon {
+    color: var(--color-accent);
+}
+
+.form-input::placeholder {
+    color: #4a5464;
+    font-weight: 400;
+}
+
+/* Script Box / Text Area Styles */
+.script-preview-panel {
+    background: rgba(0, 0, 0, 0.25);
+    border: 1px dashed rgba(255, 255, 255, 0.15);
+    border-radius: 12px;
+    padding: 16px;
+    position: relative;
+}
+
+.script-text {
+    font-size: 0.95rem;
+    color: #cfd8e3;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.script-badge-tag {
+    position: absolute;
+    top: -10px;
+    left: 12px;
+    background: #1c2538;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #8c98a9;
+    padding: 1px 8px;
+    border-radius: 8px;
+    font-size: 0.7rem;
+    font-weight: 600;
+}
+
+/* Action Buttons (Copy, Next, Back) */
+.action-buttons-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 10px;
+}
+
+.action-row {
+    display: flex;
+    gap: 12px;
+}
+
+.btn {
+    font-family: var(--font-thai);
+    font-weight: 600;
+    font-size: 1rem;
+    padding: 14px 20px;
+    border-radius: 12px;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+}
+
+.btn:active {
+    transform: scale(0.96);
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, var(--color-primary) 0%, #0053c4 100%);
+    color: white;
+    box-shadow: 0 4px 15px rgba(0, 99, 229, 0.35);
+    flex-grow: 2;
+}
+
+.btn-primary:hover:not(:disabled) {
+    box-shadow: 0 6px 20px rgba(0, 99, 229, 0.5);
+    filter: brightness(1.1);
+}
+
+.btn-secondary {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: white;
+}
+
+.btn-secondary:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.12);
+}
+
+/* Big Copy Button styles */
+.btn-copy {
+    background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: white;
+    width: 100%;
+    font-size: 1.05rem;
+    padding: 16px 20px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.btn-copy:hover {
+    background: linear-gradient(135deg, #34495e 0%, #415b76 100%);
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+}
+
+.btn-copy.copied-success {
+    background: linear-gradient(135deg, #10ac84 0%, #0f9370 100%) !important;
+    border-color: var(--status-success);
+    color: white;
+    box-shadow: 0 0 15px rgba(29, 209, 161, 0.4);
+    animation: successPop 0.3s ease;
+}
+
+/* 🚨 STEP 4 CRITICAL RED COPY BUTTON */
+.btn-critical-red {
+    background: linear-gradient(135deg, #d63031 0%, #ff4d4d 100%);
+    color: white;
+    font-size: 1.15rem;
+    font-weight: 700;
+    padding: 20px 24px;
+    border-radius: 14px;
+    border: 2px solid #ff7675;
+    box-shadow: 0 8px 25px rgba(255, 77, 77, 0.45);
+    width: 100%;
+    animation: pulseCritical 1.5s infinite;
+}
+
+.btn-critical-red:hover {
+    box-shadow: 0 10px 30px rgba(255, 77, 77, 0.6);
+    filter: brightness(1.15);
+}
+
+.btn-critical-red.copied-success {
+    background: linear-gradient(135deg, #10ac84 0%, #0f9370 100%) !important;
+    border-color: var(--status-success);
+    box-shadow: 0 0 25px rgba(29, 209, 161, 0.6);
+    animation: successPop 0.3s ease;
+}
+
+/* 🏆 STEP 4 COMPLETE WORKFLOW BUTTON */
+.btn-complete-workflow {
+    background: var(--status-locked);
+    color: rgba(255, 255, 255, 0.4);
+    cursor: not-allowed;
+    width: 100%;
+    font-size: 1.2rem;
+    font-weight: 700;
+    padding: 18px 24px;
+    border-radius: 14px;
+}
+
+.btn-complete-workflow.unlocked {
+    background: linear-gradient(135deg, #10ac84 0%, #1dd1a1 100%);
+    color: white;
+    cursor: pointer;
+    box-shadow: 0 8px 25px rgba(29, 209, 161, 0.45);
+    animation: glowComplete 2s infinite alternate;
+}
+
+.btn-complete-workflow.unlocked:hover {
+    box-shadow: 0 10px 30px rgba(29, 209, 161, 0.6);
+    filter: brightness(1.1);
+}
+
+/* Disable styles */
+.btn:disabled, .quick-option-btn:disabled, .form-input:disabled {
+    opacity: 0.45;
+    cursor: not-allowed !important;
+}
+
+/* Bottom Rules Info Card */
+.alert-card-info {
+    background: rgba(255, 77, 77, 0.08);
+    border: 1px solid rgba(255, 77, 77, 0.2);
+    border-radius: var(--border-radius);
+    padding: 16px 20px;
+    display: flex;
+    gap: 15px;
+    align-items: flex-start;
+    box-shadow: var(--card-shadow);
+}
+
+.alert-card-info i {
+    font-size: 1.5rem;
+    color: var(--status-danger);
+    margin-top: 2px;
+}
+
+.alert-card-text-box {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.alert-card-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--status-danger);
+}
+
+.alert-card-desc {
+    font-size: 0.85rem;
+    color: #e28e8e;
+}
+
+/* Floating copy success badge animation (Fly-up effect) */
+.toast-floating {
+    position: absolute;
+    background: #1dd1a1;
+    color: white;
+    font-weight: 700;
+    font-size: 0.8rem;
+    padding: 5px 12px;
+    border-radius: 20px;
+    box-shadow: 0 4px 15px rgba(29, 209, 161, 0.4);
+    pointer-events: none;
+    z-index: 1000;
+    animation: floatUp 0.8s forwards ease-out;
+}
+
+/* Real-time Session Logs / History Widget */
+.history-section {
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    backdrop-filter: blur(12px);
+    border-radius: var(--border-radius);
+    padding: 20px;
+    box-shadow: var(--card-shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.history-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    padding-bottom: 10px;
+}
+
+.history-title {
+    font-size: 1rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #e2e8f0;
+}
+
+.history-count {
+    background: rgba(255, 255, 255, 0.08);
+    font-family: var(--font-eng);
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 10px;
+}
+
+.history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 150px;
+    overflow-y: auto;
+    padding-right: 5px;
+}
+
+.history-list:empty::after {
+    content: "ยังไม่มีประวัติการส่งข้อมูลสำหรับรอบนี้";
+    font-size: 0.85rem;
+    color: #57606f;
+    text-align: center;
+    padding: 15px 0;
+    font-style: italic;
+}
+
+.history-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.04);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 0.85rem;
+    transition: all 0.2s;
+}
+
+.history-item-left {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.history-item-phone {
+    font-family: var(--font-eng);
+    font-weight: 600;
+    color: #e2e8f0;
+}
+
+.history-item-device {
+    color: #8c98a9;
+    font-size: 0.75rem;
+}
+
+.history-item-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+}
+
+.history-item-time {
+    font-family: var(--font-eng);
+    font-weight: 600;
+    color: var(--status-success);
+}
+
+.history-item-status {
+    color: #8c98a9;
+    font-size: 0.75rem;
+}
+
+/* Animations declarations */
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes pulseGlow {
+    0%, 100% {
+        box-shadow: 0 4px 15px rgba(255, 77, 77, 0.35);
+        filter: brightness(1);
+    }
+    50% {
+        box-shadow: 0 4px 25px rgba(255, 77, 77, 0.6);
+        filter: brightness(1.15);
+    }
+}
+
+@keyframes flashIcon {
+    from { opacity: 0.4; }
+    to { opacity: 1; }
+}
+
+@keyframes textFlash {
+    from { opacity: 0.6; }
+    to { opacity: 1; }
+}
+
+@keyframes floatUp {
+    0% {
+        opacity: 1;
+        transform: translateY(0) scale(0.8);
+    }
+    100% {
+        opacity: 0;
+        transform: translateY(-50px) scale(1.1);
+    }
+}
+
+@keyframes successPop {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+}
+
+@keyframes pulseCritical {
+    0% {
+        box-shadow: 0 4px 15px rgba(255, 77, 77, 0.4);
+    }
+    50% {
+        box-shadow: 0 8px 30px rgba(255, 77, 77, 0.7);
+        transform: scale(1.01);
+    }
+    100% {
+        box-shadow: 0 4px 15px rgba(255, 77, 77, 0.4);
+    }
+}
+
+@keyframes glowComplete {
+    0% {
+        box-shadow: 0 0 15px rgba(29, 209, 161, 0.4);
+    }
+    100% {
+        box-shadow: 0 0 25px rgba(29, 209, 161, 0.7);
+    }
+}
+
+/* Shake Animation for Locked Click Attempts */
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20%, 60% { transform: translateX(-6px); }
+    40%, 80% { transform: translateX(6px); }
+}
+
+.shake-animation {
+    animation: shake 0.3s ease-in-out;
+}
+
+/* Audio toggle visual indicator */
+.audio-toggle-btn {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #8c98a9;
+    padding: 8px 12px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s;
+}
+
+.audio-toggle-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+}
+
+.audio-toggle-btn.muted i {
+    color: var(--status-danger);
+}
+
+/* Media Queries for Responsive adjustments */
+@media (max-width: 600px) {
+    .brand-title {
+        font-size: 1.8rem;
+    }
+    
+    .status-bar-panel {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+    }
+    
+    .speed-indicator-container {
+        align-items: flex-start;
+    }
+    
+    .speed-bar-bg {
+        width: 100%;
+    }
+    
+    .progress-steps-nav {
+        padding: 14px 10px;
+    }
+    
+    .progress-line-bg {
+        left: 25px;
+        right: 25px;
+        top: 32px;
+    }
+    
+    .step-nav-circle {
+        width: 32px;
+        height: 32px;
+        font-size: 0.95rem;
+    }
+    
+    .step-nav-label {
+        font-size: 0.65rem;
+    }
+    
+    .quick-options-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+    }
+    
+    .action-row {
+        flex-direction: column;
+    }
+    
+    .btn {
+        width: 100%;
+    }
+}
